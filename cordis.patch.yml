@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-memory-atlas
+      name: dsh-memory-atlas
+      config: {}
