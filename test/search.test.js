@@ -1,6 +1,6 @@
 /**
  * Tests the DSH search adapter against a local Knowledge Compiler checkout.
- * @author 智能平台部/陈淼
+ * @author chenmiao8563
  * @date 2026/12/09 15:06
  */
 import { test } from 'node:test';

@@ -1,7 +1,7 @@
 /**
  * Registers read-only Knowledge Compiler search as a DSH tool.
  * This adapter does not write memories or infer the active project.
- * @author 智能平台部/陈淼
+ * @author chenmiao8563
  * @date 2026/12/09 15:07
  */
 import { execFile } from 'node:child_process';
