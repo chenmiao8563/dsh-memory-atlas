@@ -18,11 +18,12 @@
 
 ## 本地开发和验证
 
-要求 Node.js 20+、Python 3.10+ 和单独下载的 Knowledge Compiler 源码。本项目尚未打包或分发 Knowledge Compiler。以下示例仅运行自动化测试，不会安装到 DSH：
+要求 Node.js 20+、Python 3.10+ 和单独下载的 Knowledge Compiler 源码。插件接入层使用 TypeScript 编写，构建后由 Node.js 执行；本项目尚未打包或分发 Knowledge Compiler。以下示例仅运行自动化测试，不会安装到 DSH：
 
 ```powershell
 $env:ATLAS_TEST_COMPILER = 'E:\path\to\knowledge-compiler'
 $env:ATLAS_TEST_VAULT = 'E:\path\to\knowledge-compiler\examples\starter-vault'
+npm ci
 npm test
 ```
 

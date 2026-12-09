@@ -5,7 +5,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { apply } from '../src/index.js';
+import { apply } from '../dist/index.js';
 
 test('registers a read-only search tool and rejects an unconfigured scope', async () => {
   let tool;

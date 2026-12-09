@@ -12,6 +12,24 @@ export const name = 'dsh-memory-atlas';
 export const inject = ['tools'];
 const executeFile = promisify(execFile);
 
+/** Paths chosen by the operator; the model never supplies these paths. */
+export interface AtlasConfig {
+  python?: string;
+  compilerPath?: string;
+  personalVault?: string;
+  projectVault?: string;
+}
+
+/** Input accepted at the model-tool boundary. */
+interface SearchArgs { scope: 'personal' | 'project'; query: string }
+/** Result visible to the host and model. */
+interface SearchResult { ok: boolean; message: string }
+/** Minimal host contract used by this adapter. */
+interface AtlasContext {
+  tools: { register: (definition: object) => () => void };
+  effect: (setup: () => () => void) => unknown;
+}
+
 /**
  * Register the search tool with paths supplied by the local operator.
  *
@@ -19,10 +37,10 @@ const executeFile = promisify(execFile);
  * @param {object} config Local Python executable, compiler checkout and vault paths.
  * @returns {void} The host disposes the registration with this plugin.
  */
-export function apply(ctx, config = {}) {
+export function apply(ctx: AtlasContext, config: AtlasConfig = {}): void {
   const output = {
     schema: { type: 'object', properties: { ok: { type: 'boolean' }, message: { type: 'string' } }, required: ['ok', 'message'] },
-    render(_args, result) { return [{ type: 'text', text: result.message }]; },
+    render(_args: SearchArgs, result: SearchResult) { return [{ type: 'text', text: result.message }]; },
   };
   const dispose = ctx.tools.register({
     name: 'memory_atlas_search',
@@ -38,7 +56,7 @@ export function apply(ctx, config = {}) {
      * @param {object} args Scope and non-empty query, at most 500 characters.
      * @returns {Promise<object>} Search output or a bounded diagnostic.
      */
-    async execute(args) {
+    async execute(args: SearchArgs): Promise<SearchResult> {
       if (!args || !['personal', 'project'].includes(args.scope) || typeof args.query !== 'string' || !args.query.trim() || args.query.length > 500) {
         return { ok: false, message: 'Invalid search scope or query.' };
       }
@@ -49,7 +67,7 @@ export function apply(ctx, config = {}) {
         const { stdout } = await executeFile(config.python || 'python', [join(config.compilerPath, 'scripts', 'vault_query.py'), args.query, '--vault', vault, '--limit', '5', '--json'], {
           timeout: 15000, maxBuffer: 1024 * 1024, windowsHide: true, encoding: 'utf8', env: { ...process.env, PYTHONUTF8: '1' },
         });
-        const result = JSON.parse(stdout);
+        const result = JSON.parse(stdout) as { results: unknown };
         return { ok: true, message: JSON.stringify({ scope: args.scope, results: result.results }) };
       } catch {
         // Do not expose command output or filesystem paths in model-visible errors.
